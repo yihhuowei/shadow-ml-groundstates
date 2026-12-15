@@ -39,3 +39,13 @@ def test_readout_calibration_removes_bias():
     fixed = estimate_correlations(bases, signs, [(0, 1)], shrink=f)[0]
     assert np.isclose(raw, exact * (1 - 2 * q) ** 2, atol=0.05)
     assert np.isclose(fixed, exact, atol=0.06)
+
+
+def test_match_fraction_and_factor_nine():
+    rng = np.random.default_rng(0)
+    _, psi = ground_state(np.array([1.0]))
+    bases, signs = measure(psi, 90_000, rng)
+    both_z = np.mean(np.all(bases == 2, axis=1))
+    assert abs(both_z - 1 / 9) < 0.005
+    zz = estimate_pauli(bases, signs, [0, 1], [2, 2])
+    assert abs(zz + 1.0) < 0.05

@@ -33,6 +33,9 @@ What the runs show:
 * **Locality helps most when data is scarce.** With 10–40 training states the local model beats the global kernels. By N = 160 the global RBF model catches up. With only 7 couplings in an 8-qubit chain, the global input is not yet high-dimensional enough for locality to dominate. The gap should widen for longer chains.
 * **The radius matters.** At r = 1, using only the bond and its two neighbours, the error is 0.138. At r = 2–3 it drops to about 0.100, and at r = 6 it rises again to 0.107 (right panel). In these random-singlet-like ground states a bond's correlation depends on couplings about two bonds away, but not on the whole chain.
 * **Shot noise is not the bottleneck past ~500 shots.** A single 500-shot label has RMSE 0.073, yet the trained model reaches about 0.10 on unseen states. Going from 500 to 1000 shots barely changes the test error (0.103 → 0.102).
+
+  [![Shot noise on bond (0, 1)](figures/shot_noise.png)](experiments/shot_noise.py)
+
 * **Readout errors bias the labels, and calibration fixes it.** With a 5% bit-flip rate, every two-body correlation shrinks by $(1-2q)^2\approx0.81$, and the error stalls at 0.163. Dividing by a shrink factor measured on the $|0\cdots0\rangle$ state brings it back to 0.097, close to the noiseless 0.092.
 
 ![example](figures/example_prediction.png)
