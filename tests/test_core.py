@@ -1,0 +1,41 @@
+import numpy as np
+
+from shadowml.hamiltonian import exact_correlations, ground_state
+from shadowml.shadows import calibrate_readout, estimate_correlations, estimate_pauli, measure
+
+
+def test_two_qubit_singlet():
+    e, psi = ground_state(np.array([1.0]))
+    assert np.isclose(e, -3.0)
+    assert np.isclose(exact_correlations(psi, [(0, 1)])[0], -1.0)
+
+
+def test_shadow_estimate_is_unbiased():
+    rng = np.random.default_rng(0)
+    _, psi = ground_state(np.array([1.0, 0.5, 1.5]))
+    exact = exact_correlations(psi, [(0, 1), (1, 2), (2, 3)])
+    bases, signs = measure(psi, 40_000, rng)
+    est = estimate_correlations(bases, signs, [(0, 1), (1, 2), (2, 3)])
+    assert np.allclose(est, exact, atol=0.05)
+
+
+def test_z_basis_statistics_on_basis_state():
+    rng = np.random.default_rng(1)
+    psi = np.zeros(8, dtype=complex)
+    psi[0] = 1.0  # |000>
+    bases, signs = measure(psi, 30_000, rng)
+    assert np.isclose(estimate_pauli(bases, signs, [0], [2]), 1.0, atol=0.05)
+    assert np.isclose(estimate_pauli(bases, signs, [1], [0]), 0.0, atol=0.05)
+
+
+def test_readout_calibration_removes_bias():
+    rng = np.random.default_rng(2)
+    _, psi = ground_state(np.array([1.0, 1.0]))
+    exact = exact_correlations(psi, [(0, 1)])[0]
+    q = 0.1
+    bases, signs = measure(psi, 60_000, rng, readout_flip=q)
+    raw = estimate_correlations(bases, signs, [(0, 1)])[0]
+    f = calibrate_readout(3, 50_000, rng, q)
+    fixed = estimate_correlations(bases, signs, [(0, 1)], shrink=f)[0]
+    assert np.isclose(raw, exact * (1 - 2 * q) ** 2, atol=0.05)
+    assert np.isclose(fixed, exact, atol=0.06)
