@@ -49,3 +49,15 @@ def test_match_fraction_and_factor_nine():
     assert abs(both_z - 1 / 9) < 0.005
     zz = estimate_pauli(bases, signs, [0, 1], [2, 2])
     assert abs(zz + 1.0) < 0.05
+
+
+def test_shadow_variance_by_pauli_weight():
+    psi = np.zeros(16, dtype=complex)
+    psi[0] = 1.0  # |0000> has expectation +1 for every Z string.
+    bases, signs = measure(psi, 200_000, np.random.default_rng(0))
+
+    for k in range(1, 5):
+        matched = np.all(bases[:, :k] == 2, axis=1)
+        v = 3**k * matched * np.prod(signs[:, :k], axis=1)
+        assert np.isclose(v.var(), 3**k - 1, rtol=0.1, atol=0), k
+        assert np.isclose(v.mean(), estimate_pauli(bases, signs, list(range(k)), [2] * k))
