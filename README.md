@@ -1,5 +1,7 @@
 # Learning ground-state correlations from classical shadows
 
+> **AI-assisted self-study reproduction.** Most of the code, figures and text here were written by AI coding assistants (Claude and Codex) as a learning exercise. It reproduces published results on a small scale and is not independent research.
+
 A small, fully reproducible version of the setting in
 Huang, Kueng, Torlai, Albert & Preskill, *Provably efficient machine learning for quantum many-body problems*, Science 377 (2022).
 
